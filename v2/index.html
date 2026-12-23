@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — панель</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div class="app" id="app" data-view="chat">
+  <aside class="rail" aria-label="Проекты">
+    <div class="rail__brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.5 6.2 6.2 2.5-6.2 2.5L12 20l-2.5-6.2L3.3 11.3l6.2-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11.3" r="1.5" fill="currentColor"/></svg>
+      <span class="brand__name">JARVIS</span>
+      <span class="brand__ver">v2</span>
+    </div>
+    <div class="rail__sec">
+      <div class="eyebrow">Проекты</div>
+      <ul class="projlist" id="projectList"></ul>
+      <button class="btn btn--ghost btn--sm proj-add" id="projectNew" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Новый проект
+      </button>
+    </div>
+    <div class="rail__foot">
+      <a class="rail__link" href="../telegram.html">Экран Telegram <span aria-hidden="true">→</span></a>
+      <p class="rail__note">Демо-данные макета. Сервер не подключён.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="top__proj">
+        <svg class="top__brandmini" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.5 6.2 6.2 2.5-6.2 2.5L12 20l-2.5-6.2L3.3 11.3l6.2-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span class="eyebrow">Проект</span>
+        <h1 class="top__name" id="projectName">Личный бренд</h1>
+      </div>
+      <div class="top__right">
+        <div class="leds" id="leds" role="status" aria-label="Состояние: сервер на связи, модель в демо-режиме, Telegram подключён">
+          <span class="led led--ok"><i aria-hidden="true"></i>сервер</span>
+          <span class="led led--demo"><i aria-hidden="true"></i>модель: демо</span>
+          <span class="led led--ok"><i aria-hidden="true"></i>telegram</span>
+        </div>
+        <span class="clock" id="clock">ср, 23 дек · 09:12</span>
+        <button class="ibtn" id="btnSettings" type="button" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="ibtn" id="btnLogout" type="button" aria-label="Выйти" title="Выйти">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 5H6.5A1.5 1.5 0 005 6.5v11A1.5 1.5 0 006.5 19H10M14.5 8l4 4-4 4M18.5 12H10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы" id="tabs">
+      <span class="tabs__ind" id="tabInd" aria-hidden="true"></span>
+      <button class="tab" id="tabChat" type="button" role="tab" aria-selected="true" aria-controls="viewChat" tabindex="0">Чат</button>
+      <button class="tab" id="tabTasks" type="button" role="tab" aria-selected="false" aria-controls="viewTasks" tabindex="-1">Задачи <span class="cnt" id="tasksCount">4</span></button>
+      <button class="tab" id="tabJournal" type="button" role="tab" aria-selected="false" aria-controls="viewJournal" tabindex="-1">Журнал</button>
+      <button class="tab" id="tabReport" type="button" role="tab" aria-selected="false" aria-controls="viewReport" tabindex="-1">Отчёт</button>
+      <button class="tab" id="tabMemory" type="button" role="tab" aria-selected="false" aria-controls="viewMemory" tabindex="-1">Память</button>
+    </nav>
+
+    <div class="views" id="views">
+      <!-- ЧАТ -->
+      <section class="view" id="viewChat" role="tabpanel" aria-labelledby="tabChat">
+        <div class="thread" id="thread">
+          <div class="thread__inner" id="threadInner" role="log" aria-live="polite"></div>
+        </div>
+        <div class="composer-wrap">
+          <div class="composer-box">
+            <div class="composer-status">
+              <span id="chatStatus" role="status" aria-live="polite"></span>
+              <button class="linkbtn" id="micCancel" type="button" hidden>Отмена</button>
+              <button class="linkbtn" id="chatRetry" type="button" hidden>Повторить</button>
+            </div>
+            <form class="composer" id="chatForm" autocomplete="off">
+              <button class="ibtn ibtn--mic" id="micBtn" type="button" aria-pressed="false" aria-label="Записать голосовое" title="Записать голосовое">
+                <svg class="ico-mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3.4" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <svg class="ico-stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+              </button>
+              <textarea class="composer__input" id="chatInput" rows="1" placeholder="Написать или надиктовать…" aria-label="Сообщение для Jarvis"></textarea>
+              <button class="btn btn--amber send" id="sendBtn" type="submit">
+                <span>Отправить</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M12.5 6.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+            <div class="composer-hint"><span>Enter — отправить · Shift+Enter — перенос</span><span class="mono">демо-режим</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЗАДАЧИ -->
+      <section class="view view--pad" id="viewTasks" role="tabpanel" aria-labelledby="tabTasks" hidden>
+        <div class="view__head">
+          <div>
+            <div class="eyebrow">Дела проекта</div>
+            <h2 class="view__title">Задачи</h2>
+          </div>
+          <button class="btn btn--amber" id="taskAddBtn" type="button" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Задача
+          </button>
+        </div>
+        <form class="taskform" id="taskForm" hidden>
+          <div class="field">
+            <label class="field__lbl" for="taskTitle">Что сделать</label>
+            <input class="input" id="taskTitle" maxlength="200" placeholder="Например, проверить отчёт по подпискам">
+          </div>
+          <div class="field">
+            <label class="field__lbl" for="taskDue">Срок</label>
+            <input class="input" id="taskDue" type="datetime-local">
+          </div>
+          <button class="btn btn--amber" id="taskSubmit" type="submit">Сохранить</button>
+          <button class="btn btn--ghost" id="taskCancel" type="button">Отмена</button>
+        </form>
+        <div class="chips" id="taskFilters" role="group" aria-label="Фильтр задач">
+          <button class="chip" type="button" data-filter="open" aria-pressed="true">Открытые <b>4</b></button>
+          <button class="chip" type="button" data-filter="closed" aria-pressed="false">Закрытые <b>1</b></button>
+          <button class="chip" type="button" data-filter="all" aria-pressed="false">Все <b>5</b></button>
+        </div>
+        <div class="noteline" id="tasksNote" role="status"></div>
+        <div id="taskList"></div>
+      </section>
+
+      <!-- ЖУРНАЛ -->
+      <section class="view view--pad" id="viewJournal" role="tabpanel" aria-labelledby="tabJournal" hidden>
+        <div class="view__head">
+          <div>
+            <div class="eyebrow">Запросы</div>
+            <h2 class="view__title">Журнал</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="mono" id="journalUpdated" style="font-size:11px;color:var(--tx3)">обновлено 09:12</span>
+            <button class="btn" id="journalRefresh" type="button">Обновить</button>
+          </div>
+        </div>
+        <div class="readouts" id="journalReadouts"></div>
+        <div class="filters">
+          <select class="select" id="journalProject" aria-label="Проект"></select>
+          <select class="select" id="journalType" aria-label="Тип запроса">
+            <option value="">Все типы</option><option value="chat">Чат</option><option value="voice">Голос</option><option value="report">Отчёт</option><option value="telegram">Telegram</option>
+          </select>
+          <select class="select" id="journalStatus" aria-label="Статус">
+            <option value="">Все статусы</option><option value="ok">ok</option><option value="error">ошибка</option><option value="limit">лимит</option><option value="timeout">таймаут</option>
+          </select>
+        </div>
+        <table class="jtable" id="journalTable">
+          <thead>
+            <tr>
+              <th>Время</th><th>Проект</th><th>Тип</th><th>Модель</th>
+              <th class="num">Токены</th><th class="num">Стоимость</th><th class="num">Задержка</th>
+              <th>Ход</th><th>Статус</th><th>Ошибка</th>
+            </tr>
+          </thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+        <div class="morewrap"><button class="btn" id="journalMore" type="button">Показать ещё 50</button></div>
+      </section>
+
+      <!-- ОТЧЁТ -->
+      <section class="view view--pad" id="viewReport" role="tabpanel" aria-labelledby="tabReport" hidden>
+        <div class="view__head">
+          <div>
+            <div class="eyebrow">Утро</div>
+            <h2 class="view__title">Утренний отчёт</h2>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn" id="reportRefresh" type="button">Обновить</button>
+            <button class="btn btn--amber" id="reportSend" type="button">Отправить в Telegram</button>
+          </div>
+        </div>
+        <div class="report" id="reportBody">
+          <div class="report__meta" id="reportMeta"></div>
+          <div id="reportSections"></div>
+          <div class="report__acts">
+            <span class="mono" id="reportStatus" role="status" style="font-size:11.5px;color:var(--tx3)"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПАМЯТЬ -->
+      <section class="view view--memory" id="viewMemory" role="tabpanel" aria-labelledby="tabMemory" hidden>
+        <div class="view__head" style="padding:26px 28px 14px;margin:0">
+          <div>
+            <div class="eyebrow">Память проекта</div>
+            <h2 class="view__title">Что Jarvis помнит</h2>
+          </div>
+          <div class="seg" role="group" aria-label="Вид памяти">
+            <button class="seg__b" id="memGraphBtn" type="button" aria-pressed="true">Граф</button>
+            <button class="seg__b" id="memListBtn" type="button" aria-pressed="false">Список</button>
+          </div>
+        </div>
+        <div class="mem-bar">
+          <div class="chips" id="memFilters" role="group" aria-label="Типы узлов">
+            <button class="chip" type="button" data-type="fact" aria-pressed="true">Факты <b>0</b></button>
+            <button class="chip" type="button" data-type="task" aria-pressed="true">Задачи <b>0</b></button>
+            <button class="chip" type="button" data-type="message" aria-pressed="true">Диалоги <b>0</b></button>
+            <button class="chip" type="button" data-type="file" aria-pressed="true">Файлы <b>0</b></button>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input id="memSearch" type="search" placeholder="Найти в памяти" aria-label="Поиск по памяти">
+          </label>
+          <div class="zoom">
+            <button class="ibtn" id="zoomOut" type="button" aria-label="Уменьшить">−</button>
+            <button class="ibtn" id="zoomIn" type="button" aria-label="Увеличить">+</button>
+            <button class="btn btn--sm" id="zoomFit" type="button">Вписать</button>
+          </div>
+        </div>
+        <div class="graphwrap" id="graphWrap">
+          <canvas id="graph" role="img" aria-label="Граф памяти проекта"></canvas>
+          <div class="graph-legend" id="graphLegend" aria-hidden="true">
+            <span class="lg lg--proj"><i></i>проект</span>
+            <span class="lg lg--fact"><i></i>факт</span>
+            <span class="lg lg--task"><i></i>задача</span>
+            <span class="lg lg--msg"><i></i>диалог</span>
+            <span class="lg lg--file"><i></i>файл</span>
+          </div>
+          <div class="graph-hint" id="graphHint">Колесо — масштаб · перетаскивание — сдвиг<br>клик по узлу — подробнее и связи</div>
+          <ul class="memlist" id="memList" hidden></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <aside class="side" id="todaySide" aria-label="Сегодня">
+    <div class="side__head">
+      <span class="eyebrow">Сегодня</span>
+      <span class="side__date" id="sideDate">ср, 23 декабря</span>
+    </div>
+    <section class="side__sec">
+      <div class="eyebrow">Задачи на день</div>
+      <ol class="timeline" id="todayList"></ol>
+    </section>
+    <section class="side__sec">
+      <div class="eyebrow">Расход</div>
+      <div class="bigmoney"><span class="bigmoney__v" id="usageSum">0,0617</span><span class="bigmoney__cur">$</span></div>
+      <div class="limit" id="usageLimit">из 0,50 $ в день · осталось 0,44 $</div>
+      <div class="meter" id="usageMeter"><i id="usageFill"></i></div>
+      <div class="weekbars" id="weekBars" aria-hidden="true"></div>
+      <div class="readline" id="usageLine">8 запросов · 20 510 токенов · 2,4 с</div>
+    </section>
+    <section class="side__sec">
+      <div class="eyebrow">Утренний отчёт</div>
+      <div class="steaser">
+        <div class="mono" style="font-size:11px;color:var(--tx3)">23.12.2026, 09:00 · Telegram: доставлен</div>
+        <p class="steaser__text">Вчера закрыты две задачи: структура статьи и список сервисов. Просрочено одно: отчёт по подпискам.</p>
+        <button class="linkbtn" id="reportTeaserOpen" type="button">Открыть отчёт <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+    <section class="side__sec">
+      <div class="eyebrow">Память проекта</div>
+      <div class="memteaser">
+        <svg class="memteaser__map" viewBox="0 0 220 96" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1">
+            <path d="M110 48L52 26M110 48l62-22M110 48l-40 28M110 48l58 24M52 26L22 50M52 26l14-18M172 26l28 16M70 76l-26 8M168 72l24 10"/>
+          </g>
+          <g fill="none" stroke="rgba(92,200,191,.6)" stroke-width="1" stroke-dasharray="3 3">
+            <path d="M22 50L52 26M96 8L52 26M200 42L172 26M44 84l26-8M192 82l-24-10"/>
+          </g>
+          <circle cx="110" cy="48" r="9" fill="rgba(233,161,59,.14)" stroke="#e9a13b" stroke-width="1.6"/>
+          <circle cx="110" cy="48" r="2.2" fill="#e9a13b"/>
+          <g fill="rgba(92,200,191,.25)" stroke="#5cc8bf" stroke-width="1.3">
+            <path d="M52 19l6 6-6 6-6-6z"/><path d="M172 19l6 6-6 6-6-6z"/><path d="M22 43l6 6-6 6-6-6z"/><path d="M96 1l6 6-6 6-6-6z"/><path d="M200 35l6 6-6 6-6-6z" transform="translate(0 1)"/>
+          </g>
+          <g fill="rgba(233,161,59,.2)" stroke="#e9a13b" stroke-width="1.3">
+            <rect x="65" y="70" width="11" height="11" rx="2.5"/><rect x="163" y="67" width="11" height="11" rx="2.5"/>
+          </g>
+          <g fill="#7e8ea0">
+            <circle cx="44" cy="84" r="2.6"/><circle cx="192" cy="82" r="2.6"/><circle cx="38" cy="12" r="2.6"/>
+          </g>
+        </svg>
+        <div class="memteaser__stats">
+          <span class="memstat"><b id="sideFactCount">4</b> факта</span>
+          <span class="memstat"><b id="sideTaskLinkCount">3</b> связаны с задачами</span>
+          <span class="memstat"><b id="sideMsgCount">16</b> диалогов</span>
+        </div>
+        <p class="steaser__text" id="sideMemText">Последний факт: «Цены на консультации поднимаем с января.»</p>
+        <button class="linkbtn" id="sideMemOpen" type="button">Открыть граф памяти <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<section class="screen" id="settingsScreen" hidden aria-label="Настройки">
+  <div class="screen__top">
+    <button class="btn btn--ghost" id="settingsBack" type="button">← Назад к работе</button>
+    <h2>Настройки</h2>
+    <span class="mono" style="margin-left:auto;font-size:11px;color:var(--tx3)">сохранено 09:04</span>
+  </div>
+  <div class="screen__body">
+    <div class="card">
+      <div class="card__t"><h3>Сервер Jarvis</h3><span class="st st--ok"><i></i>на связи</span></div>
+      <dl class="kv">
+        <dt>версия</dt><dd>1.2.0</dd>
+        <dt>модель</dt><dd>демо-режим (без модели)</dd>
+        <dt>Telegram</dt><dd>бот @jarvis_demo_bot · подключён</dd>
+        <dt>база</dt><dd>data/jarvis.db · 1,8 МБ</dd>
+      </dl>
+      <p class="card__note">Демо-режим отвечает без модели и не тратит деньги; включается ключом модели на сервере.</p>
+    </div>
+
+    <div class="card">
+      <div class="card__t"><h3>Голос</h3></div>
+      <div class="field">
+        <label class="field__lbl" for="setVoice">Голос озвучки</label>
+        <select class="select" id="setVoice">
+          <option>Дмитрий (мужской)</option>
+          <option>Светлана (женский)</option>
+        </select>
+      </div>
+      <div class="row">
+        <span class="row__l">Озвучивать ответы сразу<small>Ответ на голосовое приходит голосом</small></span>
+        <label class="switch"><input type="checkbox" id="setAutoSpeak" checked><span class="trk"></span></label>
+      </div>
+    </div>
+
+    <div class="card card--wide">
+      <div class="card__t"><h3>Утренний отчёт</h3></div>
+      <div class="row">
+        <span class="row__l">Присылать утренний отчёт</span>
+        <label class="switch"><input type="checkbox" id="setReportEnabled" checked><span class="trk"></span></label>
+      </div>
+      <div class="setgrid">
+        <div class="field">
+          <label class="field__lbl" for="setReportTime">Время отчёта</label>
+          <input class="input" id="setReportTime" type="time" value="09:00">
+        </div>
+        <div class="field">
+          <label class="field__lbl" for="setTz">Часовой пояс</label>
+          <select class="select" id="setTz">
+            <option>Europe/Kaliningrad</option>
+            <option selected>Europe/Minsk</option>
+            <option>Europe/Moscow</option>
+            <option>Asia/Yekaterinburg</option>
+            <option>Asia/Novosibirsk</option>
+            <option>Asia/Vladivostok</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row__l">Дублировать в Telegram</span>
+        <label class="switch"><input type="checkbox" id="setReportTg" checked><span class="trk"></span></label>
+      </div>
+      <div class="tgline">
+        <span>Бот: @jarvis_demo_bot</span>
+        <a class="linkbtn" href="https://t.me/jarvis_demo_bot" target="_blank" rel="noopener">Открыть в Telegram <span aria-hidden="true">↗</span></a>
+        <span style="color:var(--tx3)">Напишите боту /start — голосовые и отчёт придут туда.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__t"><h3>Напоминания</h3></div>
+      <div class="row">
+        <span class="row__l">Напоминать о сроках</span>
+        <label class="switch"><input type="checkbox" id="setReminderEnabled" checked><span class="trk"></span></label>
+      </div>
+      <div class="field">
+        <label class="field__lbl" for="setReminderMinutes">За сколько минут до срока</label>
+        <input class="input" id="setReminderMinutes" type="number" min="5" max="1440" step="5" value="60">
+      </div>
+      <p class="card__note">Напоминание приходит в Telegram и отмечается у задачи в списке.</p>
+    </div>
+
+    <div class="card">
+      <div class="card__t"><h3>Лимит расхода</h3></div>
+      <div class="field">
+        <label class="field__lbl" for="setDailyUsd">Дневной лимит на проект, $</label>
+        <input class="input" id="setDailyUsd" type="number" min="0" max="100" step="0.01" value="0.50">
+      </div>
+      <p class="card__note">0 — без лимита. При исчерпании Jarvis ответит «Дневной лимит исчерпан» и новые запросы не уйдут в модель.</p>
+    </div>
+
+    <div class="card card--wide">
+      <div class="card__t"><h3>Память проекта</h3><span class="mono" style="font-size:11px;color:var(--tx3)">«Личный бренд» · 4 факта</span></div>
+      <div id="factsList"></div>
+      <p class="card__note">То, что Jarvis запомнил по этому проекту. Нажмите «Удалить», если это больше не актуально.</p>
+    </div>
+
+    <div class="card card--wide">
+      <div class="card__t"><h3>Проекты</h3></div>
+      <div id="settingsProjects"></div>
+      <p class="card__note">Проекты не удаляются: задачи и история остаются.</p>
+    </div>
+
+    <div class="card">
+      <div class="card__t"><h3>Доступ</h3></div>
+      <div class="row">
+        <span class="row__l">Токен<small class="mono">••••••••••••a1b2</small></span>
+        <button class="btn btn--sm" id="tokenChange" type="button">Сменить токен</button>
+      </div>
+      <p class="card__note">После смены токена все устройства выйдут из панели.</p>
+    </div>
+
+    <div class="card">
+      <div class="card__t"><h3>Выход</h3></div>
+      <div class="row">
+        <span class="row__l">Это устройство<small>Сессия хранится 30 дней</small></span>
+        <button class="btn btn--sm" id="settingsLogout" type="button">Выйти</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
