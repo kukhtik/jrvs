@@ -169,6 +169,7 @@
       if (on && !reduceMotion) { v.classList.remove('is-entering'); void v.offsetWidth; v.classList.add('is-entering'); }
     });
     document.body.dataset.view = name;
+    closePanels(false);
     document.body.classList.toggle('no-side', name === 'memory');
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
     moveIndicator();
@@ -201,6 +202,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (!$('#settingsScreen').hidden) { closeSettings(); return; }
+      if (document.body.classList.contains('rail-open') || document.body.classList.contains('side-open')) { closePanels(true); return; }
       if ($('#nodeCard')) { clearSelection(); }
     }
   });
@@ -1133,6 +1135,40 @@
   $('#tokenChange').addEventListener('click', () => toast('В демо-макете токен не меняется.'));
   ['setAutoSpeak', 'setReportEnabled', 'setReportTg', 'setReminderEnabled'].forEach(id => $('#' + id).addEventListener('change', e => toast(e.target.checked ? 'Включено. Сохранено.' : 'Выключено. Сохранено.')));
 
+  /* ---------------- Мобильные панели: проекты и «Сегодня» (≤900) ---------------- */
+  function setExpanded() {
+    const r = document.body.classList.contains('rail-open');
+    const s = document.body.classList.contains('side-open');
+    $('#railOpen').setAttribute('aria-expanded', r ? 'true' : 'false');
+    $('#todayOpen').setAttribute('aria-expanded', s ? 'true' : 'false');
+    $('#scrim').hidden = !(r || s);
+  }
+  function openPanel(kind) {
+    const isRail = kind === 'rail';
+    const open = !document.body.classList.contains(isRail ? 'rail-open' : 'side-open');
+    document.body.classList.remove(isRail ? 'side-open' : 'rail-open');
+    document.body.classList.toggle(isRail ? 'rail-open' : 'side-open', open);
+    setExpanded();
+    if (open) {
+      if (isRail) { const cur = $('#rail').querySelector('.proj[aria-current="true"]') || $('#railClose'); cur.focus(); }
+      else { $('#todaySide').scrollTop = 0; $('#sideClose').focus(); }
+    } else $(isRail ? '#railOpen' : '#todayOpen').focus();
+  }
+  function closePanels(restoreFocus) {
+    const wasRail = document.body.classList.contains('rail-open');
+    const wasSide = document.body.classList.contains('side-open');
+    if (!wasRail && !wasSide) return;
+    document.body.classList.remove('rail-open', 'side-open');
+    setExpanded();
+    if (restoreFocus) $(wasRail ? '#railOpen' : '#todayOpen').focus();
+  }
+  $('#railOpen').addEventListener('click', () => openPanel('rail'));
+  $('#todayOpen').addEventListener('click', () => openPanel('side'));
+  $('#railClose').addEventListener('click', () => closePanels(true));
+  $('#sideClose').addEventListener('click', () => closePanels(true));
+  $('#scrim').addEventListener('click', () => closePanels(true));
+  window.addEventListener('resize', () => { if (window.innerWidth > 900) closePanels(false); });
+
   /* ---------------- Старт ---------------- */
   $('#projectList').addEventListener('click', e => {
     const b = e.target.closest('.proj');
@@ -1140,6 +1176,7 @@
     const id = Number(b.dataset.p);
     if (id === state.project) return;
     state.project = id;
+    closePanels(true);
     G.listMode = G.listMode; // вид памяти сохраняется
     renderProjects(); renderThread(); renderTasks(); renderJournal(); renderReport(); renderSide(); renderSettings();
     rebuildGraph();

@@ -55,6 +55,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 a { color: inherit; }
 [hidden] { display: none !important; }
+.scrim { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(3, 6, 10, .66); }
+.ibtn.top__menu, .ibtn.top__today, .ibtn.rail__close, .ibtn.side__close { display: none; }
 ::selection { background: rgba(233, 161, 59, .35); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -643,7 +645,33 @@ a { color: inherit; }
 }
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
-  .rail { display: none; }
+  .ibtn.top__menu, .ibtn.top__today, .ibtn.rail__close, .ibtn.side__close { display: inline-flex; }
+  .scrim:not([hidden]) { display: block; }
+  .rail {
+    position: fixed; left: 0; top: 0; bottom: 0; width: min(310px, 86vw); height: 100dvh;
+    z-index: 40; animation: none; border-right: 1px solid var(--ln2);
+    box-shadow: 0 0 40px rgba(0, 0, 0, .5);
+    transform: translateX(-102%); visibility: hidden;
+    transition: transform var(--t3) var(--e-out), visibility 0s linear var(--t3);
+  }
+  body.rail-open .rail {
+    transform: none; visibility: visible;
+    transition: transform var(--t3) var(--e-out), visibility 0s linear 0s;
+  }
+  .rail__brand { padding: 0 10px 0 20px; }
+  .rail__close { margin-left: 6px; }
+  .brand__ver { margin-left: auto; }
+  .side {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40;
+    max-height: 82vh; overflow: auto; border-left: 0; border-top: 1px solid var(--ln2);
+    border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -14px 40px rgba(0, 0, 0, .5);
+    animation: none;
+  }
+  body.side-open .side { display: flex; animation: sheet var(--t3) var(--e-out) both; }
+  .side__head { align-items: center; padding: 14px 12px 12px 22px; }
+  .side__close { margin-left: auto; }
+  .rail__foot { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .side { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .top { height: auto; min-height: 60px; padding: 10px 14px; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .top__proj { flex: 1; min-width: 0; align-items: center; gap: 10px; }
   .top__brandmini { display: block; width: 18px; height: 18px; color: var(--amber); flex: none; }

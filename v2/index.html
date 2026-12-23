@@ -9,11 +9,14 @@
 </head>
 <body>
 <div class="app" id="app" data-view="chat">
-  <aside class="rail" aria-label="Проекты">
+  <aside class="rail" id="rail" aria-label="Проекты">
     <div class="rail__brand">
       <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.5 6.2 6.2 2.5-6.2 2.5L12 20l-2.5-6.2L3.3 11.3l6.2-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11.3" r="1.5" fill="currentColor"/></svg>
       <span class="brand__name">JARVIS</span>
       <span class="brand__ver">v2</span>
+      <button class="ibtn rail__close" id="railClose" type="button" aria-label="Закрыть список проектов" title="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
     </div>
     <div class="rail__sec">
       <div class="eyebrow">Проекты</div>
@@ -28,9 +31,13 @@
       <p class="rail__note">Демо-данные макета. Сервер не подключён.</p>
     </div>
   </aside>
+  <div class="scrim" id="scrim" hidden></div>
 
   <div class="main">
     <header class="top">
+      <button class="ibtn top__menu" id="railOpen" type="button" aria-label="Проекты" aria-controls="rail" aria-expanded="false" title="Проекты">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
       <div class="top__proj">
         <svg class="top__brandmini" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.5 6.2 6.2 2.5-6.2 2.5L12 20l-2.5-6.2L3.3 11.3l6.2-2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
         <span class="eyebrow">Проект</span>
@@ -43,6 +50,9 @@
           <span class="led led--ok"><i aria-hidden="true"></i>telegram</span>
         </div>
         <span class="clock" id="clock">ср, 23 дек · 09:12</span>
+        <button class="ibtn top__today" id="todayOpen" type="button" aria-label="Сегодня: задачи, расход, отчёт" aria-controls="todaySide" aria-expanded="false" title="Сегодня">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8 3.5v3M16 3.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <button class="ibtn" id="btnSettings" type="button" aria-label="Настройки" title="Настройки">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
@@ -228,6 +238,9 @@
     <div class="side__head">
       <span class="eyebrow">Сегодня</span>
       <span class="side__date" id="sideDate">ср, 23 декабря</span>
+      <button class="ibtn side__close" id="sideClose" type="button" aria-label="Закрыть сводку" title="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
     </div>
     <section class="side__sec">
       <div class="eyebrow">Задачи на день</div>
