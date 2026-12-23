@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis — панель</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0c1014; --surface:#131920; --surface-2:#1a222b; --line:#26303b; --line-soft:#1d2630;
+  --txt:#e7ecf1; --muted:#94a1b0; --accent:#e3a857; --accent-ink:#1a1309; --focus:#f2c078;
+  --ok:#5cc28f; --warn:#e3b25a; --err:#e8756a;
+  --sans:system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 var(--sans);overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none !important}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr) 336px;height:100dvh;overflow:hidden}
+
+/* rail */
+.rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding:18px 14px 14px}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 6px 18px}
+.brand__mark{width:22px;height:22px;color:var(--accent);flex:0 0 22px}
+.brand__name{font:700 13px/1 var(--mono);letter-spacing:.16em}
+.brand__tag{font:11px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 5px;margin-left:auto}
+.rail__label{font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px 8px}
+.rail__projects{display:flex;flex-direction:column;gap:3px}
+.proj{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 8px 8px 10px;text-align:left;background:transparent;border:0;border-left:2px solid transparent;border-radius:0 7px 7px 0;color:#c3ccd8;cursor:pointer;transition:background .14s ease,color .14s ease}
+.proj:hover{background:var(--surface);color:var(--txt)}
+.proj.is-active{background:var(--surface-2);border-left-color:var(--accent);color:var(--txt)}
+.proj__name{font-size:13.5px;line-height:1.25}
+.proj__count{margin-left:auto;font:11px/1 var(--mono);color:var(--muted);flex:0 0 auto}
+.rail__foot{margin-top:auto;padding:12px 8px 2px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:8px}
+.rail__link{color:var(--accent);text-decoration:none;font-size:12.5px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.rail__link:hover{text-decoration:underline}
+.rail__note{margin:0;font:11px/1.45 var(--mono);color:var(--muted)}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{flex:0 0 64px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 22px;border-bottom:1px solid var(--line-soft)}
+.top__title{display:flex;align-items:center;gap:12px;min-width:0}
+.top h1{margin:0;font-size:19px;line-height:1.2;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;font:11px/1 var(--mono);color:var(--ok);border:1px solid #224133;background:#101f19;border-radius:20px;padding:4px 9px;white-space:nowrap}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.top__time{font:12px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.tabs{flex:0 0 44px;display:flex;gap:20px;padding:0 22px;border-bottom:1px solid var(--line-soft)}
+.tab{position:relative;background:none;border:0;padding:0 2px;min-height:44px;min-width:44px;color:var(--muted);font:600 13px/1 var(--sans);letter-spacing:.02em;cursor:pointer;transition:color .14s ease}
+.tab:hover{color:var(--txt)}
+.tab[aria-selected="true"]{color:var(--txt)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.view{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.view__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 22px 10px}
+.view__head h2{margin:0;font-size:16px;font-weight:600}
+.view__count{font:12px/1 var(--mono);color:var(--muted)}
+
+/* chat */
+.msgs{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px 22px 10px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;max-width:720px}
+.msg--user{flex-direction:row-reverse;align-self:flex-end}
+.msg__badge{width:26px;height:26px;flex:0 0 26px;border-radius:7px;display:grid;place-items:center;font:700 11px/1 var(--mono);background:var(--accent);color:var(--accent-ink);margin-top:2px}
+.msg--user .msg__badge{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:9px}
+.msg__body{min-width:0}
+.msg__role{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.msg--user .msg__role{text-align:right}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.5;color:var(--txt);overflow-wrap:anywhere}
+.msg--jarvis .bubble{border-left:2px solid var(--accent)}
+.msg--user .bubble{background:#1c2734;border-color:#2a3a4d}
+.voice{display:flex;align-items:center;gap:9px;margin-bottom:7px;color:var(--muted)}
+.wave{display:flex;align-items:center;gap:2px;height:20px}
+.wave i{display:block;width:2px;border-radius:2px;background:var(--accent);opacity:.85}
+.voice__dur{font:11px/1 var(--mono);color:var(--muted)}
+.voice__cap{font:10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-left:2px}
+.tool{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font:11.5px/1.3 var(--mono);color:var(--muted)}
+.tool__name{color:var(--accent)}
+.tool__ok{color:var(--ok)}
+.tool__dot{color:var(--line)}
+.composer-wrap{flex:0 0 auto;border-top:1px solid var(--line-soft);padding:8px 22px 14px;background:var(--bg)}
+.composer-status{min-height:18px;font:11.5px/1.5 var(--mono);color:var(--accent);margin-bottom:2px}
+.composer{display:flex;align-items:center;gap:8px}
+.composer__input{flex:1;min-width:0;height:44px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px;color:var(--txt);font-size:14px}
+.composer__input::placeholder{color:#7c8998}
+.icon-btn{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;transition:color .14s ease,border-color .14s ease,background .14s ease}
+.icon-btn:hover{color:var(--txt);border-color:#35414f}
+.icon-btn svg{width:18px;height:18px;display:block}
+.icon-btn .ico-stop{display:none}
+.icon-btn.is-recording{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.icon-btn.is-recording .ico-mic{display:none}
+.icon-btn.is-recording .ico-stop{display:block}
+.send-btn{height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13.5px;cursor:pointer;transition:filter .14s ease}
+.send-btn:hover{filter:brightness(1.06)}
+
+/* tasks view */
+.task-list{padding:0 22px 20px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.task{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:9px 12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--txt);cursor:pointer;transition:border-color .14s ease,background .14s ease}
+.task:hover{border-color:#35414f}
+.task__mark{width:18px;height:18px;flex:0 0 18px;border:1px solid #3c4958;border-radius:5px;display:grid;place-items:center;font-size:11px;line-height:1;color:transparent}
+.task[aria-pressed="true"] .task__mark{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.task[aria-pressed="true"] .task__title{color:var(--muted);text-decoration:line-through}
+.task__title{font-size:13.5px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.task__when{margin-left:auto;padding-left:10px;font:11.5px/1 var(--mono);color:var(--muted);white-space:nowrap}
+.task.is-late .task__when{color:var(--warn)}
+.task.is-late .task__when::before{content:"просрочено · "}
+.task[aria-pressed="true"].is-late .task__when::before{content:""}
+
+/* journal view */
+.table-wrap{padding:0 22px 20px;overflow-y:auto}
+.jtable{width:100%;border-collapse:collapse;font:12.5px/1.4 var(--mono)}
+.jtable th{text-align:left;font:600 10px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);padding:0 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.jtable td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line-soft);white-space:nowrap;color:#cdd6e0}
+.jtable td:first-child{color:var(--muted)}
+.jtable .st-ok{color:var(--ok)}
+.jtable .st-limit{color:var(--warn)}
+.jtable .st-error,.jtable .st-timeout{color:var(--err)}
+
+/* side */
+.side{border-left:1px solid var(--line);background:#0e141a;padding:18px;display:flex;flex-direction:column;gap:13px;overflow-y:auto;min-height:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.card h3{margin:0 0 10px;font:600 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.daylist{display:flex;flex-direction:column;gap:2px}
+.dayrow{display:flex;align-items:flex-start;gap:9px;padding:5px 0;font-size:13px;line-height:1.4}
+.dayrow .box{width:16px;height:16px;flex:0 0 16px;margin-top:2px;border:1px solid #3c4958;border-radius:4px;display:grid;place-items:center;font-size:10px;line-height:1;color:transparent}
+.dayrow.done .box{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.dayrow.done .t{color:var(--muted);text-decoration:line-through}
+.dayrow .when{margin-left:auto;padding-left:8px;font:11.5px/1.5 var(--mono);color:var(--muted);white-space:nowrap}
+.dayrow.late .when{color:var(--warn)}
+.stats{margin:0;display:flex;flex-direction:column;gap:6px}
+.stats div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.stats dt{margin:0}
+.stats dd{margin:0;font:13px/1 var(--mono);color:var(--txt)}
+.limit{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px;font:11.5px/1 var(--mono);color:var(--muted)}
+.report p{margin:0 0 6px;font-size:13px;line-height:1.5;color:#c9d2dc}
+.report p:last-child{margin-bottom:0}
+
+@media (max-width:1080px){
+  body{overflow:auto}
+  .app{display:block;height:auto;min-height:100dvh;overflow:visible}
+  .rail{border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}
+  .brand{padding:2px 2px 12px}
+  .rail__label{display:none}
+  .rail__projects{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .proj{width:auto;border-left:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;gap:7px}
+  .proj.is-active{border-color:var(--accent);background:var(--surface-2)}
+  .rail__foot{margin-top:10px;padding:10px 2px 0;flex-direction:row;align-items:center;justify-content:space-between}
+  .rail__note{display:none}
+  .top{height:auto;flex:0 0 auto;flex-wrap:wrap;padding:12px 14px;gap:6px}
+  .top h1{font-size:18px}
+  .tabs{padding:0 14px;gap:14px}
+  .msgs{overflow:visible;padding:14px}
+  .composer-wrap{padding:8px 14px 14px}
+  .send-btn{padding:0 12px}
+  .view__head{padding:16px 14px 10px}
+  .task-list{padding:0 14px 16px;overflow:visible}
+  .table-wrap{padding:0 14px 16px;overflow:visible}
+  .side{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:14px}
+  .jtable{font-size:12px}
+  .jtable thead{display:none}
+  .jtable tr{display:block;border-bottom:1px solid var(--line-soft);padding:8px 0}
+  .jtable td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;white-space:normal;text-align:right}
+  .jtable td::before{content:attr(data-label);color:var(--muted);text-align:left;font:600 10px/1.4 var(--sans);letter-spacing:.08em;text-transform:uppercase;flex:0 0 auto}
+  .msg{max-width:100%}
+}
+@media (max-width:520px){
+  .brand__name{letter-spacing:.12em}
+  .composer{gap:6px}
+  .send-btn{font-size:12.5px;padding:0 10px}
+  .icon-btn{width:44px;height:44px;flex:0 0 44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" aria-label="Проекты">
+    <div class="brand">
+      <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V8.5a4 4 0 0 1 8 0V13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="16.5" r="2.3" fill="currentColor"/></svg>
+      <span class="brand__name">JARVIS</span>
+      <span class="brand__tag">демо</span>
+    </div>
+    <div class="rail__label">Проекты</div>
+    <div class="rail__projects" id="projectList"></div>
+    <div class="rail__foot">
+      <a class="rail__link" href="telegram.html">Экран Telegram <span aria-hidden="true">→</span></a>
+      <p class="rail__note">Демо-данные. Ядро не подключено.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="top__title">
+        <h1 id="projectName"></h1>
+        <span class="pill" id="healthPill"><i class="dot" aria-hidden="true"></i>на связи</span>
+      </div>
+      <div class="top__time">сегодня, 09:12</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы">
+      <button class="tab" id="tabChat" type="button" role="tab" aria-selected="true" aria-controls="viewChat">Чат</button>
+      <button class="tab" id="tabTasks" type="button" role="tab" aria-selected="false" aria-controls="viewTasks" tabindex="-1">Задачи</button>
+      <button class="tab" id="tabJournal" type="button" role="tab" aria-selected="false" aria-controls="viewJournal" tabindex="-1">Журнал</button>
+    </nav>
+
+    <section class="view" id="viewChat" role="tabpanel" aria-labelledby="tabChat">
+      <div class="msgs" id="chatMsgs" role="log" aria-live="polite"></div>
+      <div class="composer-wrap">
+        <div class="composer-status" id="micStatus" aria-live="polite"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <input class="composer__input" id="chatInput" type="text" placeholder="Написать или надиктовать…" aria-label="Сообщение">
+          <button class="icon-btn" id="micBtn" type="button" aria-label="Записать голосовое" aria-pressed="false">
+            <svg class="ico-mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <svg class="ico-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+          </button>
+          <button class="send-btn" id="sendBtn" type="submit">Отправить</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="viewTasks" role="tabpanel" aria-labelledby="tabTasks" hidden>
+      <div class="view__head"><h2>Задачи проекта</h2><span class="view__count" id="tasksMeta"></span></div>
+      <div class="task-list" id="taskListAll"></div>
+    </section>
+
+    <section class="view" id="viewJournal" role="tabpanel" aria-labelledby="tabJournal" hidden>
+      <div class="view__head"><h2>Журнал запросов</h2><span class="view__count" id="journalMeta"></span></div>
+      <div class="table-wrap">
+        <table class="jtable" id="journalTable">
+          <thead><tr><th>Время</th><th>Проект</th><th>Модель</th><th>Токены</th><th>Стоимость</th><th>Задержка</th><th>Статус</th></tr></thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side" aria-label="Сводка">
+    <section class="card" aria-labelledby="todayTitle">
+      <h3 id="todayTitle">Задачи на день</h3>
+      <div class="daylist" id="todayTasks"></div>
+    </section>
+    <section class="card" aria-labelledby="spendTitle">
+      <h3 id="spendTitle">Расход за сутки</h3>
+      <dl class="stats">
+        <div><dt>Запросов</dt><dd id="sumRuns"></dd></div>
+        <div><dt>Токенов</dt><dd id="sumTokens"></dd></div>
+        <div><dt>Расход</dt><dd id="sumCost"></dd></div>
+        <div><dt>Средний ответ</dt><dd id="sumLatency"></dd></div>
+      </dl>
+      <div class="limit"><span>дневной лимит</span><span>0,50 $</span></div>
+    </section>
+    <section class="card card--report" aria-labelledby="reportTitle">
+      <h3 id="reportTitle">Утренний отчёт</h3>
+      <div class="report" id="reportText"></div>
+    </section>
+  </aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEMO_PROJECTS = [
+    {
+      key: 'brand',
+      name: 'Личный бренд',
+      messages: [
+        { role: 'user', voice: true, dur: '0:12', text: 'Поставь задачу проверить отчёт по подпискам до пятницы и напомни утром.' },
+        { role: 'jarvis', text: 'Задачу поставил: срок — пятница, 26 декабря. Напоминание на 08:30.', tools: [
+          { name: 'tasks.create', arg: 'проверить отчёт по подпискам · до 26.12', result: 'ok' }
+        ] },
+        { role: 'user', text: 'Что решили по лендингу на прошлой неделе?' },
+        { role: 'jarvis', text: 'Отдельную страницу под вебинар не делаем — встроим блок в существующий лендинг. Черновик текста отклонили, ждём новую версию от сценариста.', tools: [
+          { name: 'notes.search', arg: 'лендинг', result: '2 записи · 17.12' }
+        ] }
+      ],
+      tasks: [
+        { title: 'Свести отчёт по подпискам', when: '09:00', status: 'done' },
+        { title: 'Проверить черновик поста', when: '13:00', status: 'open' },
+        { title: 'Созвон по продукту', when: 'вчера', status: 'late' },
+        { title: 'Вычитать письмо подписчикам', when: '18:00', status: 'open' }
+      ],
+      runs: [
+        { time: '09:02', model: 'gpt-4o-mini', tokens: 1420, cost: 0.0016, latency: 1840, status: 'ok' },
+        { time: '09:05', model: 'gpt-4o-mini', tokens: 2180, cost: 0.0024, latency: 2260, status: 'ok' },
+        { time: '09:12', model: 'claude-sonnet', tokens: 3480, cost: 0.0138, latency: 3120, status: 'ok' },
+        { time: '09:14', model: 'claude-sonnet', tokens: 2960, cost: 0.0114, latency: 2890, status: 'ok' }
+      ],
+      report: {
+        lines: [
+          'Вчера закрыто 4 задачи из 6, две перенесены.',
+          'Просрочено: созвон по продукту, висит с 22.12.',
+          'Сегодня: проверить черновик поста в 13:00.',
+          'Ждёт решения: бюджет на рекламу и два черновика.'
+        ]
+      }
+    },
+    {
+      key: 'content',
+      name: 'Контент-завод',
+      messages: [
+        { role: 'user', text: 'Собери план выпусков на неделю и отметь, что уже в монтаже.' },
+        { role: 'jarvis', text: 'План на три выпуска собрал: вторник — разбор кейса, четверг — интервью, суббота — короткий разбор ошибок. В монтаже уже второй выпуск.', tools: [
+          { name: 'tasks.create', arg: 'утвердить план 3 выпусков · до 11:00', result: 'ok' }
+        ] }
+      ],
+      tasks: [
+        { title: 'Утвердить план 3 выпусков', when: '11:00', status: 'open' },
+        { title: 'Отдать сценарий в монтаж', when: '16:00', status: 'open' },
+        { title: 'Свести темы коротких видео', when: '10:00', status: 'done' }
+      ],
+      runs: [
+        { time: '08:41', model: 'gpt-4o-mini', tokens: 1240, cost: 0.0014, latency: 1520, status: 'ok' },
+        { time: '08:47', model: 'claude-sonnet', tokens: 4210, cost: 0.0162, latency: 3640, status: 'ok' }
+      ],
+      report: {
+        lines: [
+          'Вчера вышло 2 выпуска из 2 по плану.',
+          'Просрочено: одно согласование сценария.',
+          'Сегодня: утвердить план на неделю до 11:00.',
+          'Ждёт решения: формат коротких видео.'
+        ]
+      }
+    },
+    {
+      key: 'products',
+      name: 'Цифровые продукты',
+      messages: [
+        { role: 'user', text: 'Что осталось до запуска страницы с тарифами?' },
+        { role: 'jarvis', text: 'Осталось два шага: дописать блок с тарифами и проверить оплату тестового заказа. Вопросы для созвона уже собраны.' }
+      ],
+      tasks: [
+        { title: 'Дописать страницу тарифов', when: '12:00', status: 'open' },
+        { title: 'Собрать вопросы для созвона', when: '17:00', status: 'open' },
+        { title: 'Проверить оплату тестового заказа', when: '09:30', status: 'done' }
+      ],
+      runs: [
+        { time: '08:30', model: 'mock', tokens: 1180, cost: 0.0000, latency: 12, status: 'ok' },
+        { time: '08:36', model: 'claude-sonnet', tokens: 3840, cost: 0.0149, latency: 4100, status: 'limit' }
+      ],
+      report: {
+        lines: [
+          'Вчера закрыта одна задача из трёх.',
+          'Просрочено: ничего.',
+          'Сегодня: страница тарифов до 12:00.',
+          'Ждёт решения: цена годового тарифа.'
+        ]
+      }
+    }
+  ];
+
+  var STATUS_LABEL = { ok: 'ok', limit: 'лимит', error: 'ошибка', timeout: 'таймаут' };
+  var state = { project: DEMO_PROJECTS[0].key, tab: 'chat', recording: false, recTimer: 0, recStart: 0 };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function nfmt(n) { return Number(n).toLocaleString('ru-RU'); }
+  function cfmt(n) { return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + ' $'; }
+  function lfmt(ms) { return ms >= 1000 ? (ms / 1000).toFixed(1).replace('.', ',') + ' с' : ms + ' мс'; }
+  function currentProject() {
+    var p = DEMO_PROJECTS.filter(function (x) { return x.key === state.project; })[0];
+    return p || DEMO_PROJECTS[0];
+  }
+  function allRuns() {
+    var out = [];
+    DEMO_PROJECTS.forEach(function (p) {
+      p.runs.forEach(function (r) {
+        out.push({ time: r.time, project: p.name, model: r.model, tokens: r.tokens, cost: r.cost, latency: r.latency, status: r.status });
+      });
+    });
+    out.sort(function (a, b) { return b.time.localeCompare(a.time); });
+    return out;
+  }
+  function openCount(p) {
+    return p.tasks.filter(function (t) { return t.status !== 'done'; }).length;
+  }
+
+  function renderProjects() {
+    var host = $('projectList');
+    host.replaceChildren();
+    DEMO_PROJECTS.forEach(function (p) {
+      var b = el('button', 'proj' + (p.key === state.project ? ' is-active' : ''));
+      b.type = 'button';
+      b.setAttribute('data-project', p.key);
+      if (p.key === state.project) b.setAttribute('aria-current', 'true');
+      b.appendChild(el('span', 'proj__name', p.name));
+      b.appendChild(el('span', 'proj__count', String(openCount(p))));
+      b.addEventListener('click', function () { selectProject(p.key); });
+      host.appendChild(b);
+    });
+  }
+
+  function renderHeader() {
+    $('projectName').textContent = currentProject().name;
+  }
+
+  function waveBars(heights) {
+    var w = el('span', 'wave');
+    w.setAttribute('aria-hidden', 'true');
+    heights.forEach(function (h) {
+      var i = el('i');
+      i.style.height = h + 'px';
+      w.appendChild(i);
+    });
+    return w;
+  }
+
+  function renderMessage(m) {
+    var isUser = m.role === 'user';
+    var art = el('article', 'msg ' + (isUser ? 'msg--user' : 'msg--jarvis'));
+    var badge = el('div', 'msg__badge', isUser ? 'ВЫ' : 'J');
+    badge.setAttribute('aria-hidden', 'true');
+    var body = el('div', 'msg__body');
+    body.appendChild(el('div', 'msg__role', isUser ? 'Вы' : 'Jarvis'));
+    var bubble = el('div', 'bubble');
+    if (m.voice) {
+      var v = el('div', 'voice');
+      v.appendChild(waveBars([6, 13, 19, 9, 15, 21, 11, 17, 7, 14, 10]));
+      v.appendChild(el('span', 'voice__dur', m.dur));
+      v.appendChild(el('span', 'voice__cap', 'голосовое'));
+      bubble.appendChild(v);
+    }
+    bubble.appendChild(el('p', 'bubble__text', m.text));
+    body.appendChild(bubble);
+    if (m.tools && m.tools.length) {
+      m.tools.forEach(function (t) {
+        var line = el('div', 'tool');
+        line.appendChild(el('span', 'tool__name', t.name));
+        line.appendChild(el('span', 'tool__dot', '·'));
+        line.appendChild(el('span', 'tool__arg', t.arg || ''));
+        line.appendChild(el('span', 'tool__dot', '·'));
+        line.appendChild(el('span', 'tool__ok', t.result || 'ok'));
+        body.appendChild(line);
+      });
+    }
+    art.appendChild(badge);
+    art.appendChild(body);
+    return art;
+  }
+
+  function renderChat() {
+    var host = $('chatMsgs');
+    host.replaceChildren();
+    currentProject().messages.forEach(function (m) { host.appendChild(renderMessage(m)); });
+    host.scrollTop = host.scrollHeight;
+  }
+
+  function taskButton(t) {
+    var done = t.status === 'done';
+    var late = t.status === 'late';
+    var b = el('button', 'task' + (late ? ' is-late' : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', done ? 'true' : 'false');
+    var mark = el('span', 'task__mark', '✓');
+    mark.setAttribute('aria-hidden', 'true');
+    b.appendChild(mark);
+    b.appendChild(el('span', 'task__title', t.title));
+    b.appendChild(el('span', 'task__when', t.when));
+    b.addEventListener('click', function () {
+      if (t.status === 'done') {
+        t.status = t.openStatus || 'open';
+      } else {
+        t.openStatus = t.status;
+        t.status = 'done';
+      }
+      renderAll();
+    });
+    return b;
+  }
+
+  function renderTasks() {
+    var p = currentProject();
+    var host = $('taskListAll');
+    host.replaceChildren();
+    p.tasks.forEach(function (t) { host.appendChild(taskButton(t)); });
+    var done = p.tasks.filter(function (t) { return t.status === 'done'; }).length;
+    $('tasksMeta').textContent = 'выполнено ' + done + ' из ' + p.tasks.length;
+  }
+
+  function renderToday() {
+    var host = $('todayTasks');
+    host.replaceChildren();
+    currentProject().tasks.forEach(function (t) {
+      var done = t.status === 'done';
+      var late = t.status === 'late';
+      var row = el('div', 'dayrow' + (done ? ' done' : '') + (late ? ' late' : ''));
+      var box = el('span', 'box', done ? '✓' : '');
+      box.setAttribute('aria-hidden', 'true');
+      row.appendChild(box);
+      row.appendChild(el('span', 't', t.title));
+      row.appendChild(el('span', 'when', t.when));
+      host.appendChild(row);
+    });
+  }
+
+  function renderReport() {
+    var p = currentProject();
+    $('reportTitle').textContent = 'Утренний отчёт · 09:00';
+    var host = $('reportText');
+    host.replaceChildren();
+    p.report.lines.forEach(function (line) { host.appendChild(el('p', '', line)); });
+  }
+
+  function renderSummary() {
+    var runs = allRuns();
+    var tokens = runs.reduce(function (s, r) { return s + r.tokens; }, 0);
+    var cost = runs.reduce(function (s, r) { return s + r.cost; }, 0);
+    var lat = runs.reduce(function (s, r) { return s + r.latency; }, 0);
+    $('sumRuns').textContent = String(runs.length);
+    $('sumTokens').textContent = nfmt(tokens);
+    $('sumCost').textContent = cfmt(cost);
+    $('sumLatency').textContent = lfmt(Math.round(lat / runs.length));
+  }
+
+  function renderJournal() {
+    var runs = allRuns();
+    var body = $('journalBody');
+    body.replaceChildren();
+    runs.forEach(function (r) {
+      var tr = el('tr');
+      var cells = [
+        ['Время', r.time],
+        ['Проект', r.project],
+        ['Модель', r.model],
+        ['Токены', nfmt(r.tokens)],
+        ['Стоимость', cfmt(r.cost)],
+        ['Задержка', lfmt(r.latency)],
+        ['Статус', STATUS_LABEL[r.status] || r.status]
+      ];
+      cells.forEach(function (c, idx) {
+        var td = el('td', idx === 6 ? 'st-' + r.status : '', c[1]);
+        td.setAttribute('data-label', c[0]);
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    $('journalMeta').textContent = runs.length + ' запросов за сутки';
+  }
+
+  function renderAll() {
+    renderProjects();
+    renderHeader();
+    renderChat();
+    renderTasks();
+    renderToday();
+    renderReport();
+    renderSummary();
+    renderJournal();
+  }
+
+  function selectProject(key) {
+    if (key === state.project) return;
+    stopRecording();
+    state.project = key;
+    renderAll();
+  }
+
+  var TABS = ['chat', 'tasks', 'journal'];
+  function setTab(name) {
+    if (TABS.indexOf(name) === -1) return;
+    if (state.tab === 'chat' && name !== 'chat') stopRecording();
+    state.tab = name;
+    TABS.forEach(function (t) {
+      var isOn = t === name;
+      var btn = $('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+      var view = $('view' + t.charAt(0).toUpperCase() + t.slice(1));
+      btn.setAttribute('aria-selected', isOn ? 'true' : 'false');
+      btn.tabIndex = isOn ? 0 : -1;
+      view.hidden = !isOn;
+    });
+  }
+
+  TABS.forEach(function (t) {
+    var id = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
+    $(id).addEventListener('click', function () { setTab(t); });
+  });
+
+  $('tabChat').parentElement.addEventListener('keydown', function (e) {
+    var keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'home', End: 'end' };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    var active = TABS.indexOf(state.tab);
+    var next;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TABS.length - 1;
+    else next = (active + keys[e.key] + TABS.length) % TABS.length;
+    setTab(TABS[next]);
+    var id = 'tab' + TABS[next].charAt(0).toUpperCase() + TABS[next].slice(1);
+    $(id).focus();
+  });
+
+  function recElapsed() {
+    var s = Math.floor((Date.now() - state.recStart) / 1000);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function stopRecording() {
+    if (!state.recording) return;
+    state.recording = false;
+    if (state.recTimer) { clearInterval(state.recTimer); state.recTimer = 0; }
+    var btn = $('micBtn');
+    btn.classList.remove('is-recording');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Записать голосовое');
+    $('micStatus').textContent = '';
+  }
+
+  function startRecording() {
+    state.recording = true;
+    state.recStart = Date.now();
+    var btn = $('micBtn');
+    btn.classList.add('is-recording');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-label', 'Остановить запись');
+    $('micStatus').textContent = 'Запись… 0:00';
+    state.recTimer = window.setInterval(function () {
+      $('micStatus').textContent = 'Запись… ' + recElapsed();
+    }, 1000);
+  }
+
+  $('micBtn').addEventListener('click', function () {
+    if (state.recording) stopRecording();
+    else startRecording();
+  });
+
+  $('composer').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('chatInput');
+    var text = input.value.trim();
+    if (!text) return;
+    var p = currentProject();
+    p.messages.push({ role: 'user', text: text });
+    p.messages.push({ role: 'jarvis', text: 'Принял. В демонстрации новые задачи не создаются — сценарий уже в макете.' });
+    input.value = '';
+    renderChat();
+    input.focus();
+  });
+
+  renderAll();
+  setTab('chat');
+  window.DEMO_PROJECTS = DEMO_PROJECTS;
+})();
+</script>
+</body>
+</html>
